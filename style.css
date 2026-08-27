@@ -1,0 +1,112 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #000;
+    color: #fff;
+}
+
+@keyframes vanishHead {
+    0% {opacity: 0;}
+    50% {opacity: 1;}
+    100% {opacity: 0;}
+}
+
+@keyframes vanish {
+    0% {opacity: 0;}
+    100% {opacity: 1;}
+}
+
+.start {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: vanishHead 5s ease;
+}
+
+.start p {
+    font-size: 2rem;
+    font-family: "JetBrains Mono", monospace;
+    font-optical-sizing: auto;
+    font-weight: 10;
+    font-style: normal;
+}
+
+
+@keyframes typing {
+    0% {width: 0%;}
+    100% {width: 19ch;}
+}
+
+@keyframes blink {
+    50% {border-color: transparent;}
+}
+
+.title {
+    margin-top: 40px;
+}
+.title h1 {
+    font-family: "JetBrains Mono", monospace;
+    font-optical-sizing: auto;
+    font-weight: 250;
+    border-right: 2px solid white;
+    font-style: normal;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 0;
+}
+
+.title h1.run {
+    animation: 
+        typing 3s steps(30, end) forwards,
+        blink 0.6s step-end infinite;
+}
+
+.container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+}
+
+.search-box.run {
+    animation: vanish 3s forwards;
+}
+
+#search-form {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+#search-input {
+    border-radius: 9px;
+    border: none;
+    outline: none;
+    width: 650px;
+    height: 30px;
+    font-size: 1.5rem;
+    padding: 20px 10px;
+}
+
+#search-btn {
+    font-size: 1.25rem;
+    width: 120px;
+    border-radius: 10px;
+}
