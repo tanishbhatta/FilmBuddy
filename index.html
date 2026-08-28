@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Betania+Patmos&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap" rel="stylesheet">>
+<link href="https://fonts.googleapis.com/css2?family=Betania+Patmos&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="bgImg"></div>
     <!--First meny-->
     <div class="start">
         <p>MOVIE SEARCHER</p>
@@ -19,15 +20,28 @@
         <div class="title">
             <h1>MOVIE SEARCHER .net</h1>
         </div>
+
+        <div class="front-text">
+            <h1>FIND YOUR NEXT ADVENTURE. </h1>
+        </div>
+
         <div class="search-box">
             <form id="search-form">
-                <input type="text" id="search-input">
-                <button id="search-btn" type="submit">SEARCH</button>
+                <div class="item-wrapper">
+                    <img src="Images/search-ico.png" alt="icon" class="icon">
+                    <input type="text" id="search-input">
+                    <button id="search-btn" type="submit">SEARCH</button>
+                </div>
             </form>
         </div>
-    </div>
-    
 
-    <script src="script.js"></script>
+        <div class="bottom-text">
+            <p>Click to go to the <span>Menu</span></p>
+        </div>
+    </div>
+
+    <section id="results" class="hidden"></section>
+
+    <script src="script.js" defer></script>
 </body>
 </html>

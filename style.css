@@ -7,17 +7,30 @@
 body {
     background-color: #000;
     color: #fff;
+    overflow: hidden;
+    transition: background-image 3s ease-in-out;
 }
 
-@keyframes vanishHead {
-    0% {opacity: 0;}
-    50% {opacity: 1;}
-    100% {opacity: 0;}
+.hide {
+    display: none;
 }
 
-@keyframes vanish {
-    0% {opacity: 0;}
-    100% {opacity: 1;}
+.bgImg {
+    z-index: -1;
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    background-image: url(Images/background.png);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 4s ease;
+}
+
+.bgImg.animBg {
+    opacity: 1;
 }
 
 .start {
@@ -29,21 +42,11 @@ body {
 }
 
 .start p {
-    font-size: 2rem;
+    font-size: 3rem;
     font-family: "JetBrains Mono", monospace;
     font-optical-sizing: auto;
     font-weight: 10;
     font-style: normal;
-}
-
-
-@keyframes typing {
-    0% {width: 0%;}
-    100% {width: 19ch;}
-}
-
-@keyframes blink {
-    50% {border-color: transparent;}
 }
 
 .title {
@@ -60,33 +63,32 @@ body {
     width: 0;
 }
 
-.title h1.run {
-    animation: 
-        typing 3s steps(30, end) forwards,
-        blink 0.6s step-end infinite;
-}
-
 .container {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 100vh;
+    height: 98vh;
 }
 
 .search-box {
     display: flex;
-    align-items: center;
-    justify-content: center;
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    opacity: 0;
+    transition: all 0.2s ease;
 }
 
-.search-box.run {
-    animation: vanish 3s forwards;
+.item-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.icon {
+    position: absolute;
+    width: 40px;
 }
 
 #search-form {
@@ -99,14 +101,145 @@ body {
     border-radius: 9px;
     border: none;
     outline: none;
-    width: 650px;
+    width: 800px;
     height: 30px;
     font-size: 1.5rem;
-    padding: 20px 10px;
+    padding: 25px 140px 25px 45px;
+    font-family: "Outfit", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 330;
+    font-style: normal;
 }
 
 #search-btn {
+    position: absolute;
     font-size: 1.25rem;
-    width: 120px;
-    border-radius: 10px;
+    height: 75%;
+    width: 17%;
+    border-radius: 5px;
+    right: 6px;
+    font-family: "Outfit", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    background: #dbdbdb;
+    border: none;
+}
+
+#search-btn:hover {
+    background: #b9b9b9;
+}
+
+.front-text {
+    font-family: "Montserrat", sans-serif;
+    font-optical-sizing: auto;
+    position: absolute;
+    bottom: calc(50% + 90px);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 1.75rem;
+    width: 1000px;
+}
+
+.bottom-text {
+    position: absolute;
+    bottom: calc(50% - 70px);
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 1.25rem;
+}
+
+.bottom-text span {
+    position: relative;
+    color: blanchedalmond;
+    font-style: italic;
+    font-size: 1.5rem;
+    font-family: "Roboto Slab", serif;
+    transition: border-bottom 0.3s ease;
+}
+
+.bottom-text span::after{
+    position: absolute;
+    content: '';
+    text-align: center;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    transform: scaleX(0);
+    height: 1px;
+    background: blanchedalmond;
+    transition: all 0.3s ease;
+}
+
+.bottom-text span:hover{
+    cursor: pointer;
+}
+
+.bottom-text span:hover::after{
+    transform: scaleX(1);
+}
+
+/*------------ANIMATIONS----------------*/
+
+@keyframes vanishHead {
+    0% {opacity: 0;}
+    50% {opacity: 1;}
+    100% {opacity: 0;}
+}
+
+@keyframes typing {
+    0% {width: 0%;}
+    100% {width: 19ch;}
+}
+
+@keyframes blink {
+    50% {border-color: transparent;}
+}
+
+@keyframes appear {
+    0% {opacity: 0;}
+    75% {opacity: 0;}
+    100% {opacity: 1;}
+}
+
+.search-box.run, .front-text.run, .bottom-text.run{
+    animation: appear 3.5s forwards;
+}
+
+.title h1.run {
+    animation: 
+        typing 3s steps(30, end) forwards,
+        blink 0.6s step-end infinite;
+}
+
+/*-------A----------END-------------N-------*/
+
+#results {
+    margin-top: 14vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-height: 100%;
+    overflow: hidden;
+    padding: 60px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 24px;
+    z-index: 9999;
+    align-items: start;
+}
+
+.hidden {
+    display: none;
+}
+
+.movie-card {
+    width: 100%;
+    border-radius: 6px;
+}
+
+.movie-card img {
+    aspect-ratio: 2/3;
+    object-fit: cover;
 }
