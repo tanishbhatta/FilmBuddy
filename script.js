@@ -21,6 +21,8 @@ function intoPoition(){
     searchBox.style.top = '12%';
     frontText.classList.add('hide');
     bottomText.classList.add('hide');
+    document.body.classList.add('result-ground');
+    backgroundImg.classList.add('bgEnd');
 }
 
 form.addEventListener('submit', async (e) => {
@@ -31,10 +33,6 @@ form.addEventListener('submit', async (e) => {
     const asking = searchInp.value.trim();
     console.log('searching for:', asking); 
     if (!asking) return;
-
-    const res = await fetch(`https://www.omdbapi.com/?apikey=a9e6ae91&s=${asking}`);
-    const data = await res.json();
-    console.log('API response:', data);
 
     const movies = await fetchAllResults(asking);
     displayResults(movies);
@@ -50,10 +48,11 @@ function displayResults(movies){
     }
 
     movies.forEach(movie => {
+        const posterUrl = movie.Poster !== 'N/A' ? movie.Poster : 'https://placehold.co/300x445?text=No+Poster';
         const card = document.createElement('div');
         card.classList.add('movie-card');
         card.innerHTML = `
-            <img src ="${movie.Poster}" alt="${movie.Title}">
+            <img src ="${posterUrl}" alt="${movie.Title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
             <h3>${movie.Title}</h3>
             <p>${movie.Year}</p>
         `;
@@ -61,21 +60,26 @@ function displayResults(movies){
     })
 }
 
-async function fetchAllResults(asking) {
-    let allMovies = [];
-    let page = 1;
-    let totalResults = Infinity;
+async function fetchAllResults(query) {
+    const firstRes = await fetch(`https://www.omdbapi.com/?apikey=a9e6ae91&s=${query}&page=1`);
+    const firstData = await firstRes.json();
 
-    while (allMovies.length < totalResults) {
-        const res = await fetch(`https://www.omdbapi.com/?apikey=a9e6ae91&s=${asking}&page=${page}`);
-        const data = await res.json();
+    let allMovies = firstData.Search;
 
-        if (data.Response === 'False') break;
-        allMovies = allMovies.concat(data.Search);
+    const totalResults = parseInt(firstData.totalResults);
+    const totalPages = Math.ceil(totalResults / 10);
 
-        totalResults = parseInt(data.totalResults);
-        page++;
-        
-    }
-    return allMovies
+    const pagePromises = [];
+    for (let page = 2; page <= totalPages; page++){
+        pagePromises.push(
+            fetch(`https://www.omdbapi.com/?apikey=a9e6ae91&s=${query}&page=${page}`).then(res => res.json())
+        );
+    };
+    const remainingPages = await Promise.all(pagePromises);
+    remainingPages.forEach(data => {
+        if (data.Response !== 'False'){
+            allMovies = allMovies.concat(data.Search);
+        }
+    });
+    return allMovies;
 }
