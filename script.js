@@ -7,6 +7,12 @@ const backgroundImg = document.querySelector('.bgImg');
 const searchInp = document.getElementById('search-input');
 const form = document.getElementById('search-form');
 const results = document.getElementById('results');
+const wrapper = document.querySelector('.wrapper');
+const scrollRightBtn = document.getElementById('scroll-right');
+const scrollLeftBtn = document.getElementById('scroll-left');
+const searchResult = document.getElementById('search-results');
+
+const hasSeenIntro = localStorage.getItem('introPlayed');
 
 headline.addEventListener('animationend', () => {
     headline.style.display = 'none';
@@ -15,6 +21,7 @@ headline.addEventListener('animationend', () => {
     frontText.classList.add('run');
     bottomText.classList.add('run');
     backgroundImg.classList.add('animBg');
+    localStorage.setItem('introPlayed', 'true');
 })
 
 function intoPoition(){
@@ -23,6 +30,14 @@ function intoPoition(){
     bottomText.classList.add('hide');
     document.body.classList.add('result-ground');
     backgroundImg.classList.add('bgEnd');
+};
+
+function searchCount(value){
+    if (isNaN(value)){
+        searchResult.textContent = '';
+    }else{
+        searchResult.textContent = `${value} results found for '${searchInp.value.trim()}'.`
+    }
 }
 
 form.addEventListener('submit', async (e) => {
@@ -39,7 +54,7 @@ form.addEventListener('submit', async (e) => {
 })
 
 function displayResults(movies){
-    results.classList.remove('hidden');
+    wrapper.style.display = 'flex';
     results.innerHTML = '';
 
     if (!movies){
@@ -48,38 +63,65 @@ function displayResults(movies){
     }
 
     movies.forEach(movie => {
-        const posterUrl = movie.Poster !== 'N/A' ? movie.Poster : 'https://placehold.co/300x445?text=No+Poster';
+        const posterUrl = movie.poster_path !== 'N/A' ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://placehold.co/300x445?text=No+Poster';
         const card = document.createElement('div');
         card.classList.add('movie-card');
         card.innerHTML = `
             <img src ="${posterUrl}" alt="${movie.Title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
-            <h3>${movie.Title}</h3>
-            <p>${movie.Year}</p>
+            <h3>${movie.title}</h3>
+            <p>${movie.release_date.slice(0,4)}</p>
         `;
         results.appendChild(card)
     })
+    updateScrollButtons();
 }
 
+const TMDB_KEY = 'de8cfcea7aa389d6a35465507ab180b4';
 async function fetchAllResults(query) {
-    const firstRes = await fetch(`https://www.omdbapi.com/?apikey=a9e6ae91&s=${query}&page=1`);
+    const firstRes = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=1`);
     const firstData = await firstRes.json();
 
-    let allMovies = firstData.Search;
-
-    const totalResults = parseInt(firstData.totalResults);
-    const totalPages = Math.ceil(totalResults / 10);
+    let allMovies = firstData.results;
+    const totalPages = firstData.total_pages;
+    const totalResults = firstData.total_results;
 
     const pagePromises = [];
     for (let page = 2; page <= totalPages; page++){
         pagePromises.push(
-            fetch(`https://www.omdbapi.com/?apikey=a9e6ae91&s=${query}&page=${page}`).then(res => res.json())
+            fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=${page}`).then(res => res.json())
         );
     };
     const remainingPages = await Promise.all(pagePromises);
     remainingPages.forEach(data => {
-        if (data.Response !== 'False'){
-            allMovies = allMovies.concat(data.Search);
-        }
+        allMovies = allMovies.concat(data.results);
     });
+    updateScrollButtons();
+    searchCount(totalResults);
     return allMovies;
 }
+
+function updateScrollButtons(){
+    const atStart = results.scrollLeft === 0;
+    const atEnd = results.scrollLeft >= (results.scrollWidth - results.clientWidth);
+    console.log('atStart:', atStart, 'atEnd:', atEnd)
+    scrollLeftBtn.disabled = atStart;
+    scrollRightBtn.disabled = atEnd;
+}
+
+results.addEventListener('scroll', updateScrollButtons);
+
+scrollRightBtn.addEventListener('click', () => {
+    console.log('right button clicked');
+    results.scrollBy({
+        left: 900,
+        behavior: 'smooth'
+    })
+})
+
+scrollLeftBtn.addEventListener('click', () => {
+    console.log('left button clicked');
+    results.scrollBy({
+        left: -900,
+        behavior: 'smooth'
+    })
+})

@@ -38,11 +38,11 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    animation: vanishHead 5s ease;
+    animation: vanishHead 6s ease;
 }
 
 .start p {
-    font-size: 3rem;
+    font-size: 3.5rem;
     font-family: "JetBrains Mono", monospace;
     font-optical-sizing: auto;
     font-weight: 10;
@@ -189,7 +189,7 @@ body {
 
 @keyframes typing {
     0% {width: 0%;}
-    100% {width: 19ch;}
+    100% {width: 14ch;}
 }
 
 @keyframes blink {
@@ -198,12 +198,12 @@ body {
 
 @keyframes appear {
     0% {opacity: 0;}
-    75% {opacity: 0;}
+    60% {opacity: 0;}
     100% {opacity: 1;}
 }
 
 .search-box.run, .front-text.run, .bottom-text.run{
-    animation: appear 3.5s forwards;
+    animation: appear 2s forwards;
 }
 
 .title h1.run {
@@ -225,54 +225,155 @@ body {
 /*-------A----------END-------------N-------*/
 
 #results {
-    position: fixed;
+    position: relative;
     top: 0;
     left: 0;
     width: 100vw;
-    max-height: 100%;
-    overflow-y: auto;
-    padding: 16vh 40px;
+    height: 100%;
+    overflow-x: auto;
     display: flex;
-    gap: 24px;
-    z-index: 1;
-    align-items: start;
+    gap: 8px;
+    align-items: stretch;
+    padding-left: 30px;
+    padding-right: 70px;
 }
 
 #results::-webkit-scrollbar {
-    height: 8px;
+    height: 0;
 }
 
-#results::-webkit-scrollbar-track {
-    background-color: #1a1a1a;
-}
-
-#results::-webkit-scrollbar-thumb{
-    background: #555;
-    border-radius: 4px;
-}
-
-#results::-webkit-scrollbar-thumb:hover{
-    background: #777;
-}
-
-.hidden {
-    display: none;
+#results p:first-child{
+    font-size: 3rem;
+    margin-left: 30px;
+    font-family: 'Nunito Sans', sans-serif;
+    z-index: 10001;
 }
 
 .movie-card {
-    width: 100%;
-    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    height: 590px;
+    flex: 0 0 200px;
+    width: 350px;
+    min-width: 350px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    padding: 8px;
+}
+
+.movie-card:first-child{
+    z-index: 1000;
+    position: relative;
+}
+
+.movie-card:last-child{
+    z-index: 1000;
+    position: relative;
 }
 
 .movie-card img {
     width: 100%;
     aspect-ratio: 2/3;
-    display: block;
     object-fit: cover;
+}
+
+.movie-card h3{
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-ordina: vertical;
+    overflow: hidden;
+    line-clamp: 2;
+    text-overflow: ellipsis;
 }
 
 body.result-ground {
     background-color: #0a0a0a;
     color: #fff;
     overflow: hidden;
+}
+
+.wrapper{
+    padding-top: 60px;
+    background: none;
+    position: relative;
+    height: 650px;
+    top: calc(12% + 8px);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.scroll:hover{
+    transform: scale(1.13);
+}
+
+.scroll {
+    position: absolute;
+    padding: 15px 25px 15px;
+    border-radius: 50%;
+    font-size: 2.5rem;
+    border: none;
+    background: rgba(255, 255, 255, 0.23);
+    color: #fff;
+    text-align: center;
+    font-weight: lighter;
+    z-index: 1002;
+    transition: all 0.07s ease;
+}
+
+.scroll:active{
+    transform: scale(1);
+}
+
+.scroll.left{
+    left: 10px;
+}
+
+.scroll.right{
+    right: 10px;
+}
+
+.scroll.left:hover{
+    left: 30px;
+}
+
+.scroll.right:hover{
+    right: 30px;
+}
+
+.wrapper::before,
+.wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 250px;
+    z-index: 999;
+    pointer-events: none;
+}
+
+.wrapper::before {
+    left: 0;
+    background: linear-gradient(to right, #0a0a0a, transparent);
+}
+
+.wrapper::after {
+    right: 0;
+    background: linear-gradient(to left, #0a0a0a, transparent);
+}
+
+.scroll:disabled {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.wrapper h3:first-child{
+    position: absolute;
+    top: 20px;
+    margin-left: 35px;
+    z-index: 10004;
+    font-size: 2rem;
+    font-family: "Outfit", sans-serif;
 }
