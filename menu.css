@@ -1,0 +1,235 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #0a0a0a;
+    color: #fff;
+    overflow: hidden;
+}
+
+.title {
+    margin-top: 40px;
+    text-align: center;
+}
+
+.title h1 {
+    font-family: "JetBrains Mono", monospace;
+    font-optical-sizing: auto;
+    font-weight: 250;
+    font-style: normal;
+}
+
+.title h1:hover {
+    cursor: pointer;
+}
+
+/* Search box sits near the top always — no intro animation to wait for on this page */
+.search-box {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.item-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.icon {
+    position: absolute;
+    width: 40px;
+    left: 5px;
+}
+
+#search-form {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+#search-input {
+    border-radius: 9px;
+    border: none;
+    outline: none;
+    width: 800px;
+    height: 30px;
+    font-size: 1.5rem;
+    padding: 25px 140px 25px 45px;
+    font-family: "Outfit", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 330;
+    font-style: normal;
+}
+
+#search-btn {
+    position: absolute;
+    font-size: 1.25rem;
+    height: 75%;
+    width: 17%;
+    border-radius: 5px;
+    right: 6px;
+    font-family: "Outfit", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    background: #dbdbdb;
+    border: none;
+}
+
+#search-btn:hover {
+    background: #b9b9b9;
+}
+
+/*-------- RESULTS ---------*/
+
+#results {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100%;
+    overflow-x: auto;
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    padding-left: 30px;
+    padding-right: 70px;
+}
+
+#results::-webkit-scrollbar {
+    height: 0;
+}
+
+#results p:first-child {
+    font-size: 3rem;
+    margin-left: 30px;
+    font-family: 'Nunito Sans', sans-serif;
+    z-index: 10001;
+}
+
+.movie-card {
+    display: flex;
+    flex-direction: column;
+    height: 590px;
+    flex: 0 0 200px;
+    width: 350px;
+    min-width: 350px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    padding: 8px;
+}
+
+.movie-card:first-child {
+    z-index: 1000;
+    position: relative;
+}
+
+.movie-card:last-child {
+    z-index: 1000;
+    position: relative;
+}
+
+.movie-card img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+}
+
+.movie-card h3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-clamp: 2;
+    text-overflow: ellipsis;
+}
+
+.wrapper {
+    padding-top: 60px;
+    background: none;
+    position: relative;
+    height: 650px;
+    margin-top: 30px;
+    display: flex; /* always visible on this page, no intro to wait for */
+    align-items: center;
+    justify-content: space-between;
+}
+
+.scroll:hover {
+    transform: scale(1.13);
+}
+
+.scroll {
+    position: absolute;
+    padding: 15px 25px 15px;
+    border-radius: 50%;
+    font-size: 2.5rem;
+    border: none;
+    background: rgba(255, 255, 255, 0.23);
+    color: #fff;
+    text-align: center;
+    font-weight: lighter;
+    z-index: 1002;
+    transition: all 0.07s ease;
+}
+
+.scroll:active {
+    transform: scale(1);
+}
+
+.scroll.left {
+    left: 10px;
+}
+
+.scroll.right {
+    right: 10px;
+}
+
+.scroll.left:hover {
+    left: 30px;
+}
+
+.scroll.right:hover {
+    right: 30px;
+}
+
+.wrapper::before,
+.wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 250px;
+    z-index: 999;
+    pointer-events: none;
+}
+
+.wrapper::before {
+    left: 0;
+    background: linear-gradient(to right, #0a0a0a, transparent);
+}
+
+.wrapper::after {
+    right: 0;
+    background: linear-gradient(to left, #0a0a0a, transparent);
+}
+
+.scroll:disabled {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.wrapper h3:first-child {
+    position: absolute;
+    top: 20px;
+    margin-left: 35px;
+    z-index: 10004;
+    font-size: 2rem;
+    font-family: "Outfit", sans-serif;
+}

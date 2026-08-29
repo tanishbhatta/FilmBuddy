@@ -11,10 +11,15 @@ const wrapper = document.querySelector('.wrapper');
 const scrollRightBtn = document.getElementById('scroll-right');
 const scrollLeftBtn = document.getElementById('scroll-left');
 const searchResult = document.getElementById('search-results');
+const menuBtn = document.getElementById('menu-call');
 
-titleText.addEventListener('click', () => {
-    window.location.href='https://www.google.com';
-})
+function hyperlink(){
+    window.location.href='menu.html';
+};
+
+titleText.addEventListener('click', hyperlink);
+menuBtn.addEventListener('click', hyperlink);
+
 function showMain(){
     headline.style.display = 'none';
     titleText.classList.add('run');
@@ -47,7 +52,7 @@ function searchCount(value){
     if (isNaN(value)){
         searchResult.textContent = '';
     }else{
-        searchResult.textContent = `${value} results found for '${searchInp.value.trim()}'.`
+        searchResult.textContent = `${value} Search Results for "${searchInp.value.trim()}".`
     }
 }
 
