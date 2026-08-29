@@ -12,17 +12,28 @@ const scrollRightBtn = document.getElementById('scroll-right');
 const scrollLeftBtn = document.getElementById('scroll-left');
 const searchResult = document.getElementById('search-results');
 
-const hasSeenIntro = localStorage.getItem('introPlayed');
-
-headline.addEventListener('animationend', () => {
+titleText.addEventListener('click', () => {
+    window.location.href='https://www.google.com';
+})
+function showMain(){
     headline.style.display = 'none';
     titleText.classList.add('run');
     searchBox.classList.add('run');
     frontText.classList.add('run');
     bottomText.classList.add('run');
     backgroundImg.classList.add('animBg');
-    localStorage.setItem('introPlayed', 'true');
-})
+};
+
+const hasSeenIntro = localStorage.getItem('introPlayed');
+
+if (hasSeenIntro){
+    showMain();
+}else{
+    headline.addEventListener('animationend', () => {
+        showMain();
+        localStorage.setItem('introPlayed', 'true')
+    })
+}
 
 function intoPoition(){
     searchBox.style.top = '12%';
