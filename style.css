@@ -373,7 +373,7 @@ body.result-ground {
     transition: opacity 0.3s ease;
 }
 
-#search-results{
+#search-status{
     position: absolute;
     top: 20px;
     margin-left: 35px;

@@ -3,6 +3,16 @@ const form = document.getElementById('search-form');
 const searchResult = document.getElementById('search-results');
 const backLink = document.getElementById('back-link');
 
+async function getJson(url){
+    const response = await fetch(url);
+    
+    if (!response.ok){
+        throw new Error(`TMDB request failed: ${response.status}`);
+    }
+
+    return response.json()
+}
+
 function goHome(){
     window.location.href = 'index.html';
 };

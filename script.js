@@ -10,8 +10,18 @@ const results = document.getElementById('results');
 const wrapper = document.querySelector('.wrapper');
 const scrollRightBtn = document.getElementById('scroll-right');
 const scrollLeftBtn = document.getElementById('scroll-left');
-const searchResult = document.getElementById('search-results');
+const searchStatus = document.getElementById('search-status');
 const menuBtn = document.getElementById('menu-call');
+
+async function getJson(url){
+    const response = await fetch(url);
+    
+    if (!response.ok){
+        throw new Error(`TMDB request failed: ${response.status}`);
+    }
+
+    return response.json()
+}
 
 function hyperlink(){
     window.location.href='menu.html';
@@ -50,30 +60,40 @@ function intoPoition(){
 
 function searchCount(value){
     if (isNaN(value)){
-        searchResult.textContent = '';
+        searchStatus.textContent = '';
     }else{
-        searchResult.textContent = `${value} Search Results for "${searchInp.value.trim()}".`
+        searchStatus.textContent = `${value} Search Results for "${searchInp.value.trim()}".`
     }
 }
 
 form.addEventListener('submit', async (e) => {
     console.log('form submitted');
     e.preventDefault();
-    intoPoition()
 
     const asking = searchInp.value.trim();
     console.log('searching for:', asking); 
     if (!asking) return;
 
-    const movies = await fetchAllResults(asking);
-    displayResults(movies);
-})
+    intoPoition()
+
+    try {
+        const movies = await fetchAllResults(asking);
+        displayResults(movies);
+    }catch(error){
+        console.error(error);
+
+        wrapper.style.display = 'flex';
+        results.innerHTML = '<p>Could not load movies. Please try again.</p>';
+        scrollLeftBtn.disabled = true;
+        scrollRightBtn.disabled = true;
+    }
+});
 
 function displayResults(movies){
     wrapper.style.display = 'flex';
     results.innerHTML = '';
 
-    if (!movies){
+    if (!movies || movies.length === 0){
         results.innerHTML = '<p>No Results found.</p>';
         return;
     }
@@ -81,14 +101,16 @@ function displayResults(movies){
     movies.forEach(movie => {
         const posterUrl = movie.poster_path !== 'N/A' ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://placehold.co/300x445?text=No+Poster';
         const card = document.createElement('div');
+        const year = movie.release_date ? movie.release_date.slice(0,4) : 'Year unknown';
+
         card.classList.add('movie-card');
         card.innerHTML = `
-            <img src ="${posterUrl}" alt="${movie.Title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
+            <img src ="${posterUrl}" alt="${movie.title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
             <div class="info">
                 <h3>${movie.title}</h3>
                 <div class="meta-row">
                     <span class="rating">★ ${movie.vote_average.toFixed(1)}</span>
-                    <span>${movie.release_date.slice(0,4)}</span>
+                    <span>${year}</span>
                 </div>
                 <a class="view-more" href="https://www.imdb.com/find/?q=${encodeURIComponent(movie.title)}" target="_blank">View on IMDB</a>
             </div>
@@ -99,6 +121,7 @@ function displayResults(movies){
 }
 
 const TMDB_KEY = 'de8cfcea7aa389d6a35465507ab180b4';
+
 async function fetchAllResults(query) {
     const firstRes = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=1`);
     const firstData = await firstRes.json();
