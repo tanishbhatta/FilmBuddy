@@ -12,6 +12,11 @@ const scrollRightBtn = document.getElementById('scroll-right');
 const scrollLeftBtn = document.getElementById('scroll-left');
 const searchStatus = document.getElementById('search-status');
 const menuBtn = document.getElementById('menu-call');
+const cutTransition = document.getElementById('cut-transition');
+const topPanel = document.querySelector('.cut-panel-top');
+const bottomPanel = document.querySelector('.cut-panel.bottom');
+const cutFlash = document.querySelector('.cut-flash');
+const searchBg = document.querySelector('.after-search');
 
 async function getJson(url){
     const response = await fetch(url);
@@ -23,9 +28,51 @@ async function getJson(url){
     return response.json()
 }
 
+let isNavigating = false;
+
 function hyperlink(){
-    window.location.href='menu.html';
-};
+    if (isNavigating){
+        return;
+    }
+    isNavigating = true;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if(reduceMotion){
+        window.location.href = 'menu.html';
+        return;
+    }
+
+    const timeline = gsap.timeline({
+        onComplete: () => {
+            window.location.href = 'menu.html';
+        }
+    });
+
+    timeline
+        .set(cutTransition, {display:'block'})
+        .set(topPanel, {yPercent:-105})
+        .set(bottomPanel, {yPercent:105})
+        .set(cutFlash, {opacity: 0})
+        .to(cutFlash, {
+            opacity: 1,
+            duration: 0.08
+        })
+        .to(cutFlash, {
+            opacity:0,
+            duration: 0.045
+        })
+        .to(topPanel, {
+            yPercent: 0,
+            duration: 0.16,
+            ease: 'power4.in'
+        })
+        .to(bottomPanel,{
+            yPercent: 100,
+            duration: 0.16,
+            ease: "power4.in"
+        }, '<')
+        .to({}, {duration: 0.06});
+}
 
 titleText.addEventListener('click', hyperlink);
 menuBtn.addEventListener('click', hyperlink);
@@ -54,8 +101,7 @@ function intoPoition(){
     searchBox.style.top = '12%';
     frontText.classList.add('hide');
     bottomText.classList.add('hide');
-    document.body.classList.add('result-ground');
-    backgroundImg.classList.add('bgEnd');
+    searchBg.classList.remove('hidden');
 };
 
 function searchCount(value){

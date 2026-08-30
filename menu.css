@@ -7,7 +7,8 @@
 body {
     background-color: #0a0a0a;
     color: #fff;
-    overflow: auto;
+    overflow-x: clip;
+    overflow-y: auto;
 }
 
 html::-webkit-scrollbar{
@@ -29,13 +30,13 @@ html::-webkit-scrollbar-thumb:hover{
 
 .bgVideo {
     position: fixed;
+    inset: 0;
     width: 100vw;
     height: 100vh;
     object-fit: cover;
     top: 0;
     left: 0;
-    z-index: -1;
-    filter: blur(0px);
+    object-fit: cover;
 }
 
 .bg-overlay {
@@ -48,6 +49,7 @@ html::-webkit-scrollbar-thumb:hover{
 .title {
     margin-top: 50px;
     text-align: center;
+    padding-inline: clamp(1rem, 4vw, 3rem);
 }
 
 .title h1 {
@@ -56,6 +58,12 @@ html::-webkit-scrollbar-thumb:hover{
     font-weight: 250;
     font-style: normal;
     font-size: 2.5rem;
+
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 2px solid white;
 }
 
 .title h1:hover {
@@ -66,12 +74,14 @@ html::-webkit-scrollbar-thumb:hover{
     display: flex;
     justify-content: center;
     margin-top: 70px;
+    padding-inline: clamp(1rem, 4vw, 3rem);
 }
 
 .item-wrapper {
     position: relative;
     display: flex;
     align-items: center;
+    width: 100%;
 }
 
 .icon {
@@ -80,20 +90,37 @@ html::-webkit-scrollbar-thumb:hover{
     left: 5px;
 }
 
+@keyframes typing {
+    0% {width: 0%;}
+    100% {width: 14ch;}
+}
+
+@keyframes blink {
+    50% {border-color: transparent;}
+}
+
+.title h1.run {
+    animation: 
+        typing 3s steps(30, end) forwards,
+        blink 0.6s step-end infinite;
+}
+
+
 #search-form {
     display: flex;
     justify-content: space-between;
     gap: 5px;
+    width: min(800px, 100%);
 }
 
 #search-input {
     border-radius: 9px;
     border: none;
     outline: none;
-    width: 800px;
-    height: 30px;
+    width: 100%;
+    height: 52px;
     font-size: 1.5rem;
-    padding: 25px 140px 25px 45px;
+    padding: 0 150px 0 45px;
     font-family: "Outfit", sans-serif;
     font-optical-sizing: auto;
     font-weight: 330;
@@ -103,8 +130,8 @@ html::-webkit-scrollbar-thumb:hover{
 #search-btn {
     position: absolute;
     font-size: 1.25rem;
-    height: 75%;
-    width: 17%;
+    height: calc(100% - 12px);
+    width: 128px;
     border-radius: 5px;
     right: 6px;
     font-family: "Outfit", sans-serif;
@@ -129,12 +156,10 @@ html::-webkit-scrollbar-thumb:hover{
     height: 100%;
     overflow-x: auto;
     display: flex;
-    gap: 8px;
+    gap: clamp(0.5rem, 1vw, 0.75rem);
     align-items: stretch;
-    padding-left: 30px;
-    padding-right: 70px;
-    padding-top: 30px;
-    padding-bottom: 30px;
+    padding: clamp(1rem, 2vw, 1.875rem) clamp(3.5rem, 6vw, 4.5rem) clamp(1rem, 2vw, 1.875rem) clamp(1rem, 3vw, 1.875rem);
+    min-width: 0;
 }
 
 .row-track::-webkit-scrollbar {
@@ -152,9 +177,9 @@ html::-webkit-scrollbar-thumb:hover{
     display: flex;
     flex-direction: column;
     height: auto;
-    flex: 0 0 200px;
-    width: 350px;
-    min-width: 350px;
+    flex: 0 0 clamp(220px, 23vw, 350px);
+    width: clamp(220px, 23vw, 350px);
+    min-width: 0;
     background: #141414;
     border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
@@ -204,7 +229,7 @@ html::-webkit-scrollbar-thumb:hover{
 .movie-row h2 {
     margin-left: 35px;
     margin-bottom: 12px;
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
     font-family: "Outfit", sans-serif;
     z-index: 10;
 }
@@ -214,6 +239,7 @@ html::-webkit-scrollbar-thumb:hover{
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-width: 0;
 }
 
 .scroll:hover {
@@ -222,9 +248,11 @@ html::-webkit-scrollbar-thumb:hover{
 
 .scroll {
     position: absolute;
-    padding: 15px 25px 15px;
+    width: clamp(3.25rem, 5vw, 4.5rem);
+    height: clamp(3.25rem, 5vw, 4.5rem);
+    padding: 0;
     border-radius: 50%;
-    font-size: 2.5rem;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     border: none;
     background: rgba(255, 255, 255, 0.23);
     color: #fff;
@@ -232,6 +260,8 @@ html::-webkit-scrollbar-thumb:hover{
     font-weight: lighter;
     z-index: 1002;
     transition: all 0.07s ease;
+    display: grid;
+    place-items: center;
 }
 
 .scroll:active {
@@ -260,7 +290,7 @@ html::-webkit-scrollbar-thumb:hover{
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 250px;
+    width: clamp(3.5rem, 15vw, 15.625rem);
     z-index: 999;
     pointer-events: none;
 }
@@ -334,4 +364,204 @@ html::-webkit-scrollbar-thumb:hover{
 
 .movie-card .view-more:hover {
     background: rgba(238, 255, 0, 0.7);
+}
+
+/* menu to back */
+
+.to-main {
+    z-index: 999999;
+    position: fixed;
+    top: clamp(1rem, 3vw, 2rem);
+    left: clamp(1rem, 3vw, 3rem);
+}
+
+#menu-to-main {
+    font-size: 2rem;
+    border: none;
+    padding: 5px  10px 5px;
+    transition: transform 0.08s ease;
+    background: #f5c518;
+    border-radius: 8px;
+    min-height: 44px;
+}
+
+#menu-to-main:hover{
+    transform: scale(1.08);
+    background: #3c3b3b;
+    color: #fff;
+}
+
+/* Responsive layout */
+@media (max-width: 1024px) {
+    .search-box {
+        margin-top: 52px;
+    }
+
+    .movie-card {
+        flex-basis: clamp(210px, 28vw, 300px);
+        width: clamp(210px, 28vw, 300px);
+    }
+}
+
+@media (max-width: 768px) {
+    .title {
+        margin-top: 32px;
+    }
+
+    .title h1 {
+        font-size: clamp(1.7rem, 5vw, 2.25rem);
+    }
+
+    .search-box {
+        margin-top: 40px;
+    }
+
+    .movie-row {
+        margin-top: 24px;
+    }
+
+    .movie-row h2 {
+        margin-left: clamp(1rem, 3vw, 2rem);
+    }
+
+    .movie-card {
+        flex-basis: clamp(200px, 38vw, 260px);
+        width: clamp(200px, 38vw, 260px);
+    }
+}
+
+@media (max-width: 600px) {
+    .title {
+        margin-top: 24px;
+    }
+
+    .title h1 {
+        font-size: clamp(1.45rem, 8vw, 1.9rem);
+    }
+
+    .search-box {
+        margin-top: 32px;
+        padding-inline: 12px;
+    }
+
+    #search-input {
+        height: 48px;
+        padding: 0 96px 0 40px;
+        font-size: 1rem;
+    }
+
+    #search-btn {
+        width: 86px;
+        height: 38px;
+        right: 5px;
+        font-size: 0.85rem;
+    }
+
+    .icon {
+        width: 25px;
+        left: 8px;
+    }
+
+    .movie-row {
+        margin-top: 20px;
+    }
+
+    .movie-row h2 {
+        margin-left: 1rem;
+        margin-bottom: 4px;
+        font-size: clamp(1.2rem, 6vw, 1.5rem);
+    }
+
+    .row-track {
+        padding: 1rem 3.5rem 1rem 1rem;
+    }
+
+    .movie-card {
+        flex-basis: min(72vw, 250px);
+        width: min(72vw, 250px);
+    }
+
+    .scroll.left,
+    .scroll.left:hover {
+        left: 4px;
+    }
+
+    .scroll.right,
+    .scroll.right:hover {
+        right: 4px;
+    }
+
+    .movie-row::before,
+    .movie-row::after {
+        width: 3.5rem;
+    }
+
+    .to-main {
+        top: 0.75rem;
+        left: 0.75rem;
+    }
+
+    #menu-to-main {
+        font-size: 1rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+@media (hover: none) {
+    .movie-card:hover {
+        transform: none;
+    }
+
+    .scroll:hover {
+        transform: none;
+    }
+}
+
+/* ----------- */
+.after-search{
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    background: #0a0a0a;
+    pointer-events: none;
+    opacity: 0.75;
+    transition: opacity 0.4s ease;
+}
+
+.after-search.hidden{
+    opacity: 0;
+}
+
+/* Full-screen background layer order */
+body {
+    position: relative;
+    isolation: isolate;
+}
+
+.bgVideo {
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.bg-overlay {
+    z-index: 1;
+    pointer-events: none;
+}
+
+.after-search {
+    z-index: 2;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.to-main,
+.title,
+.search-box,
+#rows-container {
+    position: relative;
+    z-index: 3;
 }

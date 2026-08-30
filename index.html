@@ -11,6 +11,7 @@
 </head>
 <body>
     <div class="bgImg"></div>
+    <div class="after-search hidden"></div>
     <!--First meny-->
     <div class="start">
         <p>FilmBuddy</p>
@@ -47,6 +48,12 @@
             <section id="results"></section> 
             <button id="scroll-right" class="scroll right">></button>  
         </div>
+    </div>
+
+    <div id="cut-transition" aria-hidden="true">
+        <div class="cut-panel cut-panel-top"></div>
+        <div class="cut-panel cut-panel-bottom"></div>
+        <div class="cut-flash"></div>
     </div>
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

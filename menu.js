@@ -1,6 +1,60 @@
 const searchInp = document.getElementById('search-input');
 const form = document.getElementById('search-form');
 const backLink = document.getElementById('back-link');
+const toMain = document.getElementById('menu-to-main');
+const searchBg = document.querySelector('.after-search');
+
+requestAnimationFrame(() => {
+    backLink.classList.add('run');
+});
+
+let isNavigating = false;
+
+function hyperlink(){
+    if (isNavigating){
+        return;
+    }
+    isNavigating = true;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if(reduceMotion){
+        window.location.href = 'index.html';
+        return;
+    }
+
+    const timeline = gsap.timeline({
+        onComplete: () => {
+            window.location.href = 'index.html';
+        }
+    });
+
+    timeline
+        .set(cutTransition, {display:'block'})
+        .set(topPanel, {yPercent:-105})
+        .set(bottomPanel, {yPercent:105})
+        .set(cutFlash, {opacity: 0})
+        .to(cutFlash, {
+            opacity: 1,
+            duration: 0.08
+        })
+        .to(cutFlash, {
+            opacity:0,
+            duration: 0.045
+        })
+        .to(topPanel, {
+            yPercent: 0,
+            duration: 0.16,
+            ease: 'power4.in'
+        })
+        .to(bottomPanel,{
+            yPercent: 100,
+            duration: 0.16,
+            ease: "power4.in"
+        }, '<')
+        .to({}, {duration: 0.06});
+}
+
+toMain.addEventListener('click', hyperlink)
 
 async function getJson(url){
     const response = await fetch(url);
@@ -13,7 +67,7 @@ async function getJson(url){
 }
 
 function goHome(){
-    window.location.href = 'index.html';
+    window.location.href = 'menu.html';
 };
 
 backLink.addEventListener('click', goHome);
@@ -23,6 +77,8 @@ form.addEventListener('submit', async (e) => {
 
     const asking = searchInp.value.trim();
     if (!asking) return;
+
+    searchBg.classList.remove('hidden');
 
     const rowsContainer = document.getElementById('rows-container');
     rowsContainer.innerHTML = '';
