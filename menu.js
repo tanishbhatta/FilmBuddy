@@ -50,3 +50,85 @@ async function fetchAllResults(query) {
     searchCount(totalResults);
     return allMovies;
 };
+
+async function buildRow(title, apiURL){
+    const rowDiv = document.createElement('div');
+    rowDiv.classList.add('movie-row');
+    rowDiv.innerHTML = `
+        <h2>${title}</h2>
+        <div class="row-track-wrapper">
+            <button class="scroll left"><</button>
+            <div class="row-track"></div>
+            <button class="scroll right">></button>
+        </div>
+    `;
+
+    document.getElementById('rows-container').appendChild(rowDiv);
+
+    const track = rowDiv.querySelector('.row-track');
+    const leftBtn = rowDiv.querySelector('.scroll.left');
+    const rightBtn = rowDiv.querySelector('.scroll.right');
+
+    const res = await fetch(`${apiURL}?api_key=${TMDB_KEY}`);
+    const data = await res.json();
+
+    data.results.forEach(movie => {
+        const posterUrl = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://placehold.co/300x445?text=No+Poster';
+        const displayTitle = movie.title || movie.name;
+        const rawDate = movie.release_date || movie.first_air_date;
+        const year = rawDate ? rawDate.slice(0,4) : '';
+
+        const card = document.createElement('div');
+        card.classList.add('movie-card');
+        card.innerHTML = `
+            <img src ="${posterUrl}" alt="${displayTitle}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
+            <div class="info">
+                <h3>${displayTitle}</h3>
+                <div class="meta-row">
+                    <span class="rating">★ ${movie.vote_average.toFixed(1)}</span>
+                    <span>${year}</span>
+                </div>
+                <a class="view-more" href="https://www.imdb.com/find/?q=${encodeURIComponent(displayTitle)}" target="_blank">View on IMDB</a>
+            </div>
+        `;
+        updateThisRow();
+        track.appendChild(card)
+    })
+
+    function updateThisRow(){
+        const atStart = track.scrollLeft === 0;
+        const atEnd = track.scrollLeft >= (track.scrollWidth - track.clientWidth);
+        console.log('atStart:', atStart, 'atEnd:', atEnd)
+        leftBtn.disabled = atStart;
+        rightBtn.disabled = atEnd;
+    }
+
+    track.addEventListener('scroll', updateThisRow);
+
+    leftBtn.addEventListener('click', () => {
+        track.scrollBy({
+            left: -900,
+            behavior: 'smooth'
+
+        });
+    });
+
+    rightBtn.addEventListener('click', () => {
+        track.scrollBy({
+            left: 900,
+            behavior: 'smooth'
+        });
+    });
+    updateThisRow();
+};
+
+buildRow('🔥 Trending Now', 'https://api.themoviedb.org/3/trending/movie/week');
+buildRow('🎬 Now Playing', 'https://api.themoviedb.org/3/movie/now_playing');
+buildRow('⭐ Top Rated', 'https://api.themoviedb.org/3/movie/top_rated');
+buildRow('🕐 Upcoming', 'https://api.themoviedb.org/3/movie/upcoming');
+buildRow('🚀 Popular Movies', 'https://api.themoviedb.org/3/movie/popular');
+buildRow('📺 Trending TV Shows', 'https://api.themoviedb.org/3/trending/tv/week');
+buildRow('🏆 Top Rated TV Shows', 'https://api.themoviedb.org/3/tv/top_rated');
+buildRow('📡 Airing Today', 'https://api.themoviedb.org/3/tv/airing_today');
+buildRow('🔴 Currently Airing', 'https://api.themoviedb.org/3/tv/on_the_air');
+buildRow('🎭 Popular TV Shows', 'https://api.themoviedb.org/3/tv/popular');

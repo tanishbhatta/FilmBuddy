@@ -84,8 +84,14 @@ function displayResults(movies){
         card.classList.add('movie-card');
         card.innerHTML = `
             <img src ="${posterUrl}" alt="${movie.Title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
-            <h3>${movie.title}</h3>
-            <p>${movie.release_date.slice(0,4)}</p>
+            <div class="info">
+                <h3>${movie.title}</h3>
+                <div class="meta-row">
+                    <span class="rating">★ ${movie.vote_average.toFixed(1)}</span>
+                    <span>${movie.release_date.slice(0,4)}</span>
+                </div>
+                <a class="view-more" href="https://www.imdb.com/find/?q=${encodeURIComponent(movie.title)}" target="_blank">View on IMDB</a>
+            </div>
         `;
         results.appendChild(card)
     })

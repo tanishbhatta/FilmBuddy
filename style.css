@@ -240,6 +240,8 @@ body {
     align-items: stretch;
     padding-left: 30px;
     padding-right: 70px;
+    padding-top: 30px;
+    padding-bottom: 30px;
 }
 
 #results::-webkit-scrollbar {
@@ -256,7 +258,7 @@ body {
 .movie-card {
     display: flex;
     flex-direction: column;
-    height: 590px;
+    height: auto;
     flex: 0 0 200px;
     width: 350px;
     min-width: 350px;
@@ -264,6 +266,14 @@ body {
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     padding: 8px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transform-origin: center center;
+}
+
+.movie-card:hover{
+    transform: scale(1.08);
+    box-shadow: 0 0px 24px rgba(0,0,0,0.6);
+    z-index: 50;
 }
 
 .movie-card:first-child{
@@ -282,15 +292,6 @@ body {
     object-fit: cover;
 }
 
-.movie-card h3{
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-ordina: vertical;
-    overflow: hidden;
-    line-clamp: 2;
-    text-overflow: ellipsis;
-}
-
 body.result-ground {
     background-color: #0a0a0a;
     color: #fff;
@@ -301,7 +302,6 @@ body.result-ground {
     padding-top: 60px;
     background: none;
     position: relative;
-    height: 650px;
     top: calc(12% + 8px);
     display: none;
     align-items: center;
@@ -373,11 +373,58 @@ body.result-ground {
     transition: opacity 0.3s ease;
 }
 
-.wrapper h3:first-child{
+#search-results{
     position: absolute;
     top: 20px;
     margin-left: 35px;
     z-index: 10004;
     font-size: 2rem;
     font-family: "Outfit", sans-serif;
+}
+
+
+.movie-card .info{
+    padding: 12px 14px 16px;
+}
+
+.movie-card h3{
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-bottom: 6px;
+    color: #f5f5f5;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    line-clamp: 1;
+    overflow: hidden;
+}
+
+.movie-card .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: #9a9a9a;
+    margin-bottom: 10px;
+}
+
+.movie-card .rating{
+    color: #f5c518;
+    font-weight: 600;
+}
+
+.movie-card .view-more {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: #fff;
+    background: rgba(238, 255, 0, 0.4);
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.movie-card .view-more:hover {
+    background: rgba(238, 255, 0, 0.7);
 }

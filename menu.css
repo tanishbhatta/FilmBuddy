@@ -7,11 +7,46 @@
 body {
     background-color: #0a0a0a;
     color: #fff;
-    overflow: hidden;
+    overflow: auto;
+}
+
+html::-webkit-scrollbar{
+    width: 6px;
+}
+
+html::-webkit-scrollbar-track {
+    background: #0a0a0a;
+}
+
+html::-webkit-scrollbar-thumb{
+    background: #333;
+    border-radius: 10px;
+}
+
+html::-webkit-scrollbar-thumb:hover{
+    background: #555;
+}
+
+.bgVideo {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    filter: blur(0px);
+}
+
+.bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: -1;
 }
 
 .title {
-    margin-top: 40px;
+    margin-top: 50px;
     text-align: center;
 }
 
@@ -20,17 +55,17 @@ body {
     font-optical-sizing: auto;
     font-weight: 250;
     font-style: normal;
+    font-size: 2.5rem;
 }
 
 .title h1:hover {
     cursor: pointer;
 }
 
-/* Search box sits near the top always — no intro animation to wait for on this page */
 .search-box {
     display: flex;
     justify-content: center;
-    margin-top: 30px;
+    margin-top: 70px;
 }
 
 .item-wrapper {
@@ -86,11 +121,11 @@ body {
 
 /*-------- RESULTS ---------*/
 
-#results {
+.row-track {
     position: relative;
     top: 0;
     left: 0;
-    width: 100vw;
+    width: 100%;
     height: 100%;
     overflow-x: auto;
     display: flex;
@@ -98,13 +133,15 @@ body {
     align-items: stretch;
     padding-left: 30px;
     padding-right: 70px;
+    padding-top: 20px;
+    padding-bottom: 30px;
 }
 
-#results::-webkit-scrollbar {
+.row-track::-webkit-scrollbar {
     height: 0;
 }
 
-#results p:first-child {
+#rows-container p:first-child {
     font-size: 3rem;
     margin-left: 30px;
     font-family: 'Nunito Sans', sans-serif;
@@ -114,14 +151,23 @@ body {
 .movie-card {
     display: flex;
     flex-direction: column;
-    height: 590px;
+    height: auto;
     flex: 0 0 200px;
     width: 350px;
     min-width: 350px;
-    background: #1a1a1a;
-    border-radius: 8px;
+    background: #141414;
+    border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     padding: 8px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+    transform-origin: center center;
+}
+
+.movie-card:hover{
+    transform: scale(1.08);
+    box-shadow: 0 0px 24px rgba(0,0,0,0.6);
+    z-index: 50;
 }
 
 .movie-card:first-child {
@@ -149,13 +195,23 @@ body {
     text-overflow: ellipsis;
 }
 
-.wrapper {
-    padding-top: 60px;
+.movie-row {
     background: none;
     position: relative;
-    height: 650px;
     margin-top: 30px;
-    display: flex; /* always visible on this page, no intro to wait for */
+}
+
+.movie-row h2 {
+    margin-left: 35px;
+    margin-bottom: 12px;
+    font-size: 2rem;
+    font-family: "Outfit", sans-serif;
+    z-index: 10;
+}
+
+.row-track-wrapper {
+    position: relative;
+    display: flex;
     align-items: center;
     justify-content: space-between;
 }
@@ -198,8 +254,8 @@ body {
     right: 30px;
 }
 
-.wrapper::before,
-.wrapper::after {
+.movie-row::before,
+.movie-row::after {
     content: '';
     position: absolute;
     top: 0;
@@ -209,12 +265,12 @@ body {
     pointer-events: none;
 }
 
-.wrapper::before {
+.movie-row::before {
     left: 0;
     background: linear-gradient(to right, #0a0a0a, transparent);
 }
 
-.wrapper::after {
+.movie-row::after {
     right: 0;
     background: linear-gradient(to left, #0a0a0a, transparent);
 }
@@ -225,11 +281,57 @@ body {
     transition: opacity 0.3s ease;
 }
 
-.wrapper h3:first-child {
-    position: absolute;
-    top: 20px;
+.movie-row h2 {
+    position: relative;
     margin-left: 35px;
-    z-index: 10004;
+    margin-left: 35px;
     font-size: 2rem;
+    z-index: 1000;
     font-family: "Outfit", sans-serif;
+}
+
+.movie-card .info{
+    padding: 12px 14px 16px;
+}
+
+.movie-card h3{
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-bottom: 6px;
+    color: #f5f5f5;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    line-clamp: 1;
+    overflow: hidden;
+}
+
+.movie-card .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: #9a9a9a;
+    margin-bottom: 10px;
+}
+
+.movie-card .rating{
+    color: #f5c518;
+    font-weight: 600;
+}
+
+.movie-card .view-more {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: #fff;
+    background: rgba(238, 255, 0, 0.4);
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.movie-card .view-more:hover {
+    background: rgba(238, 255, 0, 0.7);
 }
