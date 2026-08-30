@@ -23,8 +23,14 @@ form.addEventListener('submit', async (e) => {
     const asking = searchInp.value.trim();
     if (!asking) return;
 
-    const movies = await fetchAllResults(asking);
-    displayResults(movies);
+    document.getElementById('rows-container').innerHTML = '';
+
+    const countRes = await fetch(`https://api.themoviedb.org/3/search/movie?query=${asking}&api_key=${TMDB_KEY}`);
+    const countData = await countRes.json();
+    console.log('countData: ', countData);
+    const totalResults = countData.total_results;
+
+    await buildRow(`${totalResults} Search Results for "${asking}".`, `https://api.themoviedb.org/3/search/movie?query=${asking}`);
 })
 
 const TMDB_KEY = 'de8cfcea7aa389d6a35465507ab180b4';
@@ -51,7 +57,7 @@ async function fetchAllResults(query) {
     return allMovies;
 };
 
-async function buildRow(title, apiURL){
+async function buildRow(title, apiURL, pagesToFetch = 3){
     const rowDiv = document.createElement('div');
     rowDiv.classList.add('movie-row');
     rowDiv.innerHTML = `
@@ -69,14 +75,37 @@ async function buildRow(title, apiURL){
     const leftBtn = rowDiv.querySelector('.scroll.left');
     const rightBtn = rowDiv.querySelector('.scroll.right');
 
-    const res = await fetch(`${apiURL}?api_key=${TMDB_KEY}`);
-    const data = await res.json();
+    const joiner = apiURL.includes('?') ? '&' : '?';
 
-    data.results.forEach(movie => {
+    const firstRes = await fetch(`${apiURL}${joiner}api_key=${TMDB_KEY}&page=1`);
+    const firstData = await firstRes.json();
+
+    if (!firstData.results || firstData.results.length === 0){
+        track.innerHTML = `<p class="no-results">No results found.</p>`;
+        return;
+    }
+
+    let allResults = firstData.results;
+    const totalPages = Math.min(firstData.total_pages, pagesToFetch);
+
+    const pagePromises = [];
+    for (let page = 2; page <= totalPages; page++){
+        pagePromises.push(
+            fetch(`${apiURL}${joiner}api_key=${TMDB_KEY}&page=${page}`).then(res => res.json())
+        );
+    }
+
+    const remainingPages = await Promise.all(pagePromises);
+    remainingPages.forEach(data => {
+        if (data.results) allResults = allResults.concat(data.results);
+    });
+
+    allResults.forEach(movie => {
         const posterUrl = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://placehold.co/300x445?text=No+Poster';
         const displayTitle = movie.title || movie.name;
         const rawDate = movie.release_date || movie.first_air_date;
         const year = rawDate ? rawDate.slice(0,4) : '';
+        const mediaType = movie.title ? 'movie' : 'tv';
 
         const card = document.createElement('div');
         card.classList.add('movie-card');
@@ -88,7 +117,7 @@ async function buildRow(title, apiURL){
                     <span class="rating">★ ${movie.vote_average.toFixed(1)}</span>
                     <span>${year}</span>
                 </div>
-                <a class="view-more" href="https://www.imdb.com/find/?q=${encodeURIComponent(displayTitle)}" target="_blank">View on IMDB</a>
+                <a class="view-more" href="https://www.themoviedb.org/${mediaType}/${movie.id}" target="_blank">View Details</a>
             </div>
         `;
         updateThisRow();
