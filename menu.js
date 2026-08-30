@@ -1,6 +1,5 @@
 const searchInp = document.getElementById('search-input');
 const form = document.getElementById('search-form');
-const searchResult = document.getElementById('search-results');
 const backLink = document.getElementById('back-link');
 
 async function getJson(url){
@@ -19,53 +18,33 @@ function goHome(){
 
 backLink.addEventListener('click', goHome);
 
-function searchCount(value){
-    if (isNaN(value)){
-        searchResult.textContent = '';
-    } else {
-        searchResult.textContent = `${value} results found for '${searchInp.value.trim()}'.`;
-    }
-}
-
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const asking = searchInp.value.trim();
     if (!asking) return;
 
-    document.getElementById('rows-container').innerHTML = '';
+    const rowsContainer = document.getElementById('rows-container');
+    rowsContainer.innerHTML = '';
 
-    const countRes = await fetch(`https://api.themoviedb.org/3/search/movie?query=${asking}&api_key=${TMDB_KEY}`);
-    const countData = await countRes.json();
-    console.log('countData: ', countData);
-    const totalResults = countData.total_results;
+    try {
+        const countData = await getJson(
+            `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(asking)}&api_key=${TMDB_KEY}`
+        );
+        const totalResults = countData.total_results;
 
-    await buildRow(`${totalResults} Search Results for "${asking}".`, `https://api.themoviedb.org/3/search/movie?query=${asking}`);
-})
+        await buildRow(
+            `${totalResults} Search Results for "${asking}".`,
+            `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(asking)}`
+        );
+    }catch(error){
+        console.error(error);
+
+        rowsContainer.innerHTML = `<p class="no-results">Could not load movies. Please try again.</p>`;
+    }
+});
 
 const TMDB_KEY = 'de8cfcea7aa389d6a35465507ab180b4';
-
-async function fetchAllResults(query) {
-    const firstRes = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=1`);
-    const firstData = await firstRes.json();
-
-    let allMovies = firstData.results;
-    const totalPages = firstData.total_pages;
-    const totalResults = firstData.total_results;
-
-    const pagePromises = [];
-    for (let page = 2; page <= totalPages; page++){
-        pagePromises.push(
-            fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=${page}`).then(res => res.json())
-        );
-    };
-    const remainingPages = await Promise.all(pagePromises);
-    remainingPages.forEach(data => {
-        allMovies = allMovies.concat(data.results);
-    });
-    searchCount(totalResults);
-    return allMovies;
-};
 
 async function buildRow(title, apiURL, pagesToFetch = 3){
     const rowDiv = document.createElement('div');
@@ -124,10 +103,12 @@ async function buildRow(title, apiURL, pagesToFetch = 3){
             <div class="info">
                 <h3>${displayTitle}</h3>
                 <div class="meta-row">
-                    <span class="rating">★ ${movie.vote_average.toFixed(1)}</span>
+                    <span class="rating">★ ${
+                        Number.isFinite(movie.vote_average) ? movie.vote_average.toFixed(1) : 'N/A'
+                    }</span>
                     <span>${year}</span>
                 </div>
-                <a class="view-more" href="https://www.themoviedb.org/${mediaType}/${movie.id}" target="_blank">View Details</a>
+                <a class="view-more" href="https://www.themoviedb.org/${mediaType}/${movie.id}" target="_blank" rel="noopener noreferrer">View Details</a>
             </div>
         `;
         updateThisRow();

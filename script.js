@@ -93,26 +93,34 @@ function displayResults(movies){
     wrapper.style.display = 'flex';
     results.innerHTML = '';
 
-    if (!movies || movies.length === 0){
+    if (!Array.isArray(movies) || movies.length === 0){
         results.innerHTML = '<p>No Results found.</p>';
+        scrollLeftBtn.disabled = true;
+        scrollRightBtn.disabled = true;
         return;
     }
 
     movies.forEach(movie => {
+        const title = movie.title || 'Untitled movie';
+
+        const rating = Number.isFinite(movie.vote_average) ? movie.vote_average.toFixed(1) : 'N/A';
+
         const posterUrl = movie.poster_path !== 'N/A' ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://placehold.co/300x445?text=No+Poster';
+
         const card = document.createElement('div');
+
         const year = movie.release_date ? movie.release_date.slice(0,4) : 'Year unknown';
 
         card.classList.add('movie-card');
         card.innerHTML = `
-            <img src ="${posterUrl}" alt="${movie.title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
+            <img src ="${posterUrl}" alt="${title}" onerror="this.onerror=null; this.src='https://placehold.co/300x445?text=No+Poster';">
             <div class="info">
-                <h3>${movie.title}</h3>
+                <h3>${title}</h3>
                 <div class="meta-row">
-                    <span class="rating">★ ${movie.vote_average.toFixed(1)}</span>
+                    <span class="rating">★ ${rating}</span>
                     <span>${year}</span>
                 </div>
-                <a class="view-more" href="https://www.imdb.com/find/?q=${encodeURIComponent(movie.title)}" target="_blank">View on IMDB</a>
+                <a class="view-more" href="https://www.themoviedb.org/movie/${movie.id}" target="_blank" rel="noopener noreferrer">View on IMDB</a>
             </div>
         `;
         results.appendChild(card)
@@ -123,25 +131,37 @@ function displayResults(movies){
 const TMDB_KEY = 'de8cfcea7aa389d6a35465507ab180b4';
 
 async function fetchAllResults(query) {
-    const firstRes = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=1`);
-    const firstData = await firstRes.json();
-
-    let allMovies = firstData.results;
-    const totalPages = firstData.total_pages;
-    const totalResults = firstData.total_results;
-
-    const pagePromises = [];
-    for (let page = 2; page <= totalPages; page++){
-        pagePromises.push(
-            fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${query}&page=${page}`).then(res => res.json())
-        );
-    };
-    const remainingPages = await Promise.all(pagePromises);
-    remainingPages.forEach(data => {
-        allMovies = allMovies.concat(data.results);
+    const params = new URLSearchParams({
+        api_key: TMDB_KEY,
+        query,
+        page: '1'
     });
-    updateScrollButtons();
-    searchCount(totalResults);
+
+    const firstData = await getJson(`https://api.themoviedb.org/3/search/movie?${params}`);
+
+    searchCount(firstData.total_results);
+
+    const totalPages = Math.min(firstData.total_pages || 1,3);
+    let allMovies = firstData.results || [];
+
+    const remainingRequests = [];
+
+    for (let page = 2; page <= totalPages; page++){
+        const pageParams = new URLSearchParams({
+            api_key: TMDB_KEY,
+            query,
+            page: String(page)
+        });
+
+        remainingRequests.push(getJson(`https://api.themoviedb.org/3/search/movie?${pageParams}`));
+    };
+
+    const remainingPages = await Promise.all(remainingRequests);
+
+    remainingPages.forEach((pageData) => {
+        allMovies = allMovies.concat(pageData.results || []);
+    });
+
     return allMovies;
 }
 
