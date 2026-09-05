@@ -81,7 +81,7 @@ FilmBuddy/
 
 ## Screenshot / demo
 > ```markdown
-> Images/screenshot.png
+> ![FilmBuddy screenshot](Images/screenshot.png)
 > ```
 
 ## License
