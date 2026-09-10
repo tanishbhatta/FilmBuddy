@@ -79,11 +79,6 @@ FilmBuddy/
 └── Videos/         # background video(s)
 ```
 
-## Screenshot / demo
-> ```markdown
-> ![FilmBuddy screenshot](Images/screenshot.png)
-> ```
-
 ## License
 
 No license yet, so standard copyright applies by default. If you'd like others to freely use, learn from, or build on FilmBuddy, add one — [MIT](https://choosealicense.com/licenses/mit/) is the common choice for projects like this.
